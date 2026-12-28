@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KANIYA TIFFIN HISAB</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;color:#202534;font-family:Arial,sans-serif}
+header{background:#153e75;color:white;padding:18px 14px;text-align:center}
+header h2{margin:0;font-size:21px}
+header p{margin:5px 0 0;font-size:12px}
+main{max-width:850px;margin:auto;padding:12px}
+.card{background:white;border-radius:13px;padding:15px;margin:12px 0;box-shadow:0 2px 9px #0000000c}
+h3{margin:0 0 13px;color:#153e75}
+input,select,button,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d6dbe5;border-radius:8px;font-size:15px}
+button{background:#1764bd;color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8eef8;color:#153e75}
+button.danger{background:#bd3030}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tabs button{font-size:13px;padding:11px 4px}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#edf4ff;padding:13px;border-radius:10px}
+.stat small{display:block;color:#52627a}
+.stat strong{font-size:21px;color:#153e75}
+.hidden{display:none!important}
+.item{padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+.muted{color:#667085;font-size:12px}
+.green{color:#168447}
+.red{color:#c43d3d}
+label{font-size:13px;font-weight:bold}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+#message{padding:10px;border-radius:8px;margin:8px 0;font-size:14px}
+@media(max-width:430px){.tabs button{font-size:11px}.stat strong{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+<h2>🍱 KANIYA TIFFIN HISAB</h2>
+<p>તમારા ટિફિન વ્યવસાયનો સંપૂર્ણ હિસાબ</p>
+</header>
+
+<main>
+<div id="message" class="hidden"></div>
+
+<section id="authSection" class="card">
+<h3>Login / નવું એકાઉન્ટ</h3>
+<label>મોબાઇલ નંબર</label>
+<input id="phone" type="tel" maxlength="10" placeholder="10 અંકનો મોબાઇલ નંબર">
+<label>પાસવર્ડ</label>
+<input id="password" type="password" placeholder="પાસવર્ડ (ઓછામાં ઓછા 6 અક્ષર)">
+<div class="row">
+<button onclick="login()">Login</button>
+<button class="secondary" onclick="register()">નવું એકાઉન્ટ</button>
+</div>
+<p class="muted">નોંધ: આ Login મોબાઇલ નંબર આધારિત Email/Password પદ્ધતિથી ચાલે છે. OTP વેરિફિકેશન નથી.</p>
+</section>
+
+<section id="appSection" class="hidden">
+<div class="card">
+<div class="row">
+<div><b id="welcome">સ્વાગત</b><div class="muted" id="userPhone"></div></div>
+<button class="danger" style="max-width:105px" onclick="logout()">Logout</button>
+</div>
+</div>
+
+<div class="card">
+<h3>📊 આજનો હિસાબ</h3>
+<div class="statgrid">
+<div class="stat"><small>આજના ટિફિન</small><strong id="todayCount">0</strong></div>
+<div class="stat"><small>આજની આવક</small><strong id="todayIncome">₹0</strong></div>
+<div class="stat"><small>આ મહિનાના ટિફિન</small><strong id="monthCount">0</strong></div>
+<div class="stat"><small>આ મહિનાની આવક</small><strong id="monthIncome">₹0</strong></div>
+</div>
+</div>
+
+<div class="card">
+<div class="tabs">
+<button onclick="showTab('customers')">ગ્રાહકો</button>
+<button onclick="showTab('tiffins')">ટિફિન નોંધ</button>
+<button onclick="showTab('expenses')">ખર્ચ</button>
+<button onclick="showTab('reports')">રિપોર્ટ</button>
+<button onclick="showTab('customerList')">ગ્રાહક યાદી</button>
+<button onclick="showTab('expenseList')">ખર્ચ યાદી</button>
+</div>
+</div>
+
+<section id="customers" class="card tab">
+<h3>👤 નવો ગ્રાહક ઉમેરો</h3>
+<input id="cname" placeholder="ગ્રાહકનું નામ">
+<input id="cphone" type="tel" maxlength="10" placeholder="મોબાઇલ નંબર">
+<textarea id="caddress" placeholder="સરનામું"></textarea>
+<input id="cprice" type="number" min="0" placeholder="એક ટિફિનનો ભાવ ₹">
+<button onclick="addCustomer()">ગ્રાહક ઉમેરો</button>
+</section>
+
+<section id="tiffins" class="card tab hidden">
+<h3>🍱 ટિફિનની નોંધ કરો</h3>
+<label>ગ્રાહક પસંદ કરો</label>
+<select id="tCustomer"><option value="">પહેલાં ગ્રાહક ઉમેરો</option></select>
+<label>તારીખ</label>
+<input id="tdate" type="date">
+<div class="row">
+<div><label>લંચ ટિફિન</label><input id="lunch" type="number" min="0" value="0"></div>
+<div><label>ડિનર ટિફિન</label><input id="dinner" type="number" min="0" value="0"></div>
+</div>
+<button onclick="addTiffin()">ટિફિન સેવ કરો</button>
+<div id="tiffinMessage"></div>
+</section>
+
+<section id="expenses" class="card tab hidden">
+<h3>💸 નવો ખર્ચ ઉમેરો</h3>
+<label>ખર્ચની તારીખ</label>
+<input id="edate" type="date">
+<label>ખર્ચનો પ્રકાર</label>
+<select id="ecategory">
+<option>શાકભાજી</option><option>ઘઉં</option><option>લોટ</option>
+<option>દાળ</option><option>ચોખા</option><option>ગેસ</option>
+<option>પગાર</option><option>ભાડું</option><option>છાશ</option>
+<option>દૂધ</option><option>તેલ</option><option>મસાલા</option>
+<option>અન્ય</option>
+</select>
+<input id="eamount" type="number" min="0" placeholder="રકમ ₹">
+<input id="enote" placeholder="વિગત (વૈકલ્પિક)">
+<button onclick="addExpense()">ખર્ચ સેવ કરો</button>
+</section>
+
+<section id="reports" class="card tab hidden">
+<h3>📈 હિસાબ રિપોર્ટ</h3>
+<label>રિપોર્ટનો સમય</label>
+<select id="reportRange" onchange="renderReport()">
+<option value="10">છેલ્લા 10 દિવસ</option>
+<option value="30">છેલ્લા 30 દિવસ</option>
+<option value="month">આ મહિનો</option>
+<option value="all">બધા રેકોર્ડ</option>
+</select>
+<div class="statgrid">
+<div class="stat"><small>ટિફિનની આવક</small><strong id="rIncome">₹0</strong></div>
+<div class="stat"><small>કુલ ખર્ચ</small><strong id="rExpense">₹0</strong></div>
+<div class="stat"><small>બાકી તફાવત</small><strong id="rProfit">₹0</strong></div>
+<div class="stat"><small>ટિફિન સંખ્યા</small><strong id="rCount">0</strong></div>
+</div>
+<p class="muted">આવક એટલે નોંધાયેલા ટિફિનનું બિલ; આ પેમેન્ટ વસૂલાતનો હિસાબ નથી.</p>
+<div id="reportDetails"></div>
+</section>
+
+<section id="customerList" class="card tab hidden">
+<h3>👥 ગ્રાહકોની યાદી</h3>
+<div id="customersList"></div>
+</section>
+
+<section id="expenseList" class="card tab hidden">
+<h3>🧾 ખર્ચની યાદી</h3>
+<div id="expensesList"></div>
+</section>
+</section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDYXT6vYC44LTzsVJm9njNQkyECi_qYnGM",
+  authDomain: "kaniya-tiffin-hisab.firebaseapp.com",
+  projectId: "kaniya-tiffin-hisab",
+  storageBucket: "kaniya-tiffin-hisab.firebasestorage.app",
+  messagingSenderId: "987553711404",
+  appId: "1:987553711404:web:d54ad20804d9c4b9dad889",
+  measurementId: "G-P4662XQJZ2"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let currentUser = null;
+let customers = [];
+let tiffins = [];
+let expenses = [];
+let unsubscribers = [];
+
+const $ = id => document.getElementById(id);
+const money = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+const today = () => {
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+};
+$("tdate").value = today();
+$("edate").value = today();
+
+function showMessage(msg, bad=false) {
+  $("message").textContent = msg;
+  $("message").className = bad ? "red" : "green";
+  $("message").classList.remove("hidden");
+  setTimeout(()=>$("message").classList.add("hidden"),5000);
+}
+function phoneEmail(phone){ return phone + "@kaniyatiffin.app"; }
+function getPhone(id){return String(id || "").replace("@kaniyatiffin.app","");}
+
+function validPhone(p){return /^[6-9]\d{9}$/.test(p);}
+
+async function register(){
+  const p=$("phone").value.trim(), pass=$("password").value;
+  if(!validPhone(p)) return showMessage("યોગ્ય 10 અંકનો મોબાઇલ નંબર લખો.",true);
+  if(pass.length<6) return showMessage("પાસવર્ડ ઓછામાં ઓછા 6 અક્ષરનો હોવો જોઈએ.",true);
+  try{
+    await auth.createUserWithEmailAndPassword(phoneEmail(p),pass);
+    showMessage("એકાઉન્ટ બની ગયું.");
+  }catch(e){showMessage(errorText(e),true);}
+}
+async function login(){
+  const p=$("phone").value.trim(), pass=$("password").value;
+  if(!validPhone(p)||!pass) return showMessage("મોબાઇલ નંબર અને પાસવર્ડ લખો.",true);
+  try{
+    await auth.signInWithEmailAndPassword(phoneEmail(p),pass);
+  }catch(e){showMessage(errorText(e),true);}
+}
+function errorText(e){
+  const m={
+    "auth/email-already-in-use":"આ મોબાઇલ નંબરનું એકાઉન્ટ પહેલેથી છે. Login કરો.",
+    "auth/invalid-credential":"મોબાઇલ નંબર અથવા પાસવર્ડ ખોટો છે.",
+    "auth/weak-password":"પાસવર્ડ ઓછામાં ઓછો 6 અક્ષરનો રાખો.",
+    "auth/network-request-failed":"ઇન્ટરનેટ કનેક્શન તપાસો.",
+    "permission-denied":"Firestore Rules તપાસવાની જરૂર છે."
+  };
+  return m[e.code] || e.message || "ભૂલ આવી. ફરી પ્રયાસ કરો.";
+}
+async function logout(){await auth.signOut();}
+
+auth.onAuthStateChanged(user=>{
+  unsubscribers.forEach(fn=>fn());
+  unsubscribers=[];
+  currentUser=user;
+  $("authSection").classList.toggle("hidden",!!user);
+  $("appSection").classList.toggle("hidden",!user);
+  if(user){
+    $("welcome").textContent="સ્વાગત!";
+    $("userPhone").textContent="મોબાઇલ: "+getPhone(user.email);
+    startData();
+  }else{
+    customers=[];tiffins=[];expenses=[];
+  }
+});
+
+function col(name){return db.collection("users").doc(currentUser.uid).collection(name);}
+
+function startData(){
+  unsubscribers.push(col("customers").onSnapshot(s=>{
+    customers=s.docs.map(d=>({id:d.id,...d.data()}));
+    renderCustomers();
+    renderCustomerSelect();
+  },e=>showMessage(e.message,true)));
+  unsubscribers.push(col("tiffins").onSnapshot(s=>{
+    tiffins=s.docs.map(d=>({id:d.id,...d.data()}));
+    renderDashboard();renderReport();
+  },e=>showMessage(e.message,true)));
+  unsubscribers.push(col("expenses").onSnapshot(s=>{
+    expenses=s.docs.map(d=>({id:d.id,...d.data()}));
+    renderDashboard();renderReport();renderExpenses();
+  },e=>showMessage(e.message,true)));
+}
+
+async function addCustomer(){
+  const name=$("cname").value.trim(), phone=$("cphone").value.trim();
+  const address=$("caddress").value.trim(), price=Number($("cprice").value);
+  if(!name||!validPhone(phone)||!address||price<=0)
+    return showMessage("બધી વિગતો યોગ્ય રીતે ભરો.",true);
+  if(customers.some(c=>c.phone===phone))
+    return showMessage("આ મોબાઇલ નંબર પહેલેથી ઉમેરાયેલો છે.",true);
+  if(customers.some(c=>c.name.toLowerCase()===name.toLowerCase()))
+    return showMessage("આ નામનો ગ્રાહક પહેલેથી છે.",true);
+  try{
+    await col("customers").add({name,phone,address,price,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    $("cname").value="";$("cphone").value="";$("caddress").value="";$("cprice").value="";
+    showMessage("ગ્રાહક સફળતાપૂર્વક ઉમેરાયો.");
+  }catch(e){showMessage(errorText(e),true);}
+}
+
+function renderCustomerSelect(){
+  $("tCustomer").innerHTML='<option value="">ગ્રાહક પસંદ કરો</option>';
+  customers.sort((a,b)=>a.name.localeCompare(b.name)).forEach(c=>{
+    const o=document.createElement("option");
+    o.value=c.id;o.textContent=c.name+" ("+c.phone+")";
+    $("tCustomer").appendChild(o);
+  });
+}
+function renderCustomers(){
+  $("customersList").innerHTML="";
+  if(!customers.length){$("customersList").textContent="હજુ કોઈ ગ્રાહક નથી.";return;}
+  customers.forEach(c=>{
+    const d=document.createElement("div");d.className="item";
+    d.innerHTML="<b>"+escapeHTML(c.name)+"</b><br>મોબાઇલ: "+escapeHTML(c.phone)+
+      "<br>સરનામું: "+escapeHTML(c.address)+"<br>ટિફિન ભાવ: "+money(c.price);
+    $("customersList").appendChild(d);
+  });
+}
+function escapeHTML(s){
+  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function addTiffin(){
+  const customer=customers.find(c=>c.id===$("tCustomer").value);
+  const date=$("tdate").value;
+  const lunch=Number($("lunch").value), dinner=Number($("dinner").value);
+  if(!customer||!date||lunch<0||dinner<0||lunch+dinner<=0)
+    return showMessage("ગ્રાહક, તારીખ અને ટિફિનની સંખ્યા યોગ્ય ભરો.",true);
+  const quantity=lunch+dinner, unitPrice=Number(customer.price), amount=quantity*unitPrice;
+  try{
+    await col("tiffins").add({
+      customerId:customer.id,customerName:customer.name,customerPhone:customer.phone,
+      date,lunch,dinner,quantity,unitPrice,amount,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    $("lunch").value=0;$("dinner").value=0;
+    const monthStart=date.slice(0,7)+"-01";
+    const monthTotal=tiffins.filter(t=>t.customerId===customer.id&&t.date>=monthStart&&t.date<=date)
+      .reduce((s,t)=>s+Number(t.amount||0),0)+amount;
+    const msg="નમસ્તે "+customer.name+
+      ", તારીખ "+date+" ના ટિફિન: "+quantity+
+      ", આજનું બિલ: "+money(amount)+
+      ", આ મહિનાનું કુલ બિલ: "+money(monthTotal)+
+      ". - KANIYA TIFFIN";
+    $("tiffinMessage").innerHTML='<p class="green">ટિફિન સેવ થઈ ગયા.</p><button class="secondary" onclick="sendSMS(\''+
+      encodeURIComponent(customer.phone)+'\',\''+encodeURIComponent(msg)+'\')">ગ્રાહકને SMS લખો</button>';
+    showMessage("ટિફિનની નોંધ સેવ થઈ ગઈ.");
+  }catch(e){showMessage(errorText(e),true);}
+}
+function sendSMS(phone,msg){
+  location.href="sms:"+decodeURIComponent(phone)+"?body="+msg;
+}
+
+async function addExpense(){
+  const date=$("edate").value,category=$("ecategory").value;
+  const amount=Number($("eamount").value),note=$("enote").value.trim();
+  if(!date||amount<=0)return showMessage("તારીખ અને ખર્ચની રકમ ભરો.",true);
+  try{
+    await col("expenses").add({date,category,amount,note,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    $("eamount").value="";$("enote").value="";
+    showMessage("ખર્ચ સેવ થઈ ગયો.");
+  }catch(e){showMessage(errorText(e),true);}
+}
+function renderExpenses(){
+  $("expensesList").innerHTML="";
+  if(!expenses.length){$("expensesList").textContent="હજુ કોઈ ખર્ચ નથી.";return;}
+  [...expenses].sort((a,b)=>b.date.localeCompare(a.date)).forEach(e=>{
+    const d=document.createElement("div");d.className="item";
+    d.innerHTML="<b>"+escapeHTML(e.category)+"</b> — "+money(e.amount)+
+      "<br>"+escapeHTML(e.date)+" "+escapeHTML(e.note||"");
+    $("expensesList").appendChild(d);
+  });
+}
+
+function renderDashboard(){
+  const day=today(), month=day.slice(0,7);
+  const td=tiffins.filter(t=>t.date===day), mt=tiffins.filter(t=>t.date.startsWith(month));
+  $("todayCount").textContent=td.reduce((s,t)=>s+Number(t.quantity||0),0);
+  $("todayIncome").textContent=money(td.reduce((s,t)=>s+Number(t.amount||0),0));
+  $("monthCount").textContent=mt.reduce((s,t)=>s+Number(t.quantity||0),0);
+  $("monthIncome").textContent=money(mt.reduce((s,t)=>s+Number(t.amount||0),0));
+}
+function renderReport(){
+  if(!$("reportRange"))return;
+  const range=$("reportRange").value, now=today();
+  let start="0000-00-00";
+  if(range==="10"||range==="30"){
+    const d=new Date();d.setDate(d.getDate()-Number(range)+1);
+    start=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }else if(range==="month")start=now.slice(0,7)+"-01";
+  const ts=tiffins.filter(t=>t.date>=start&&t.date<=now);
+  const es=expenses.filter(e=>e.date>=start&&e.date<=now);
+  const income=ts.reduce((s,t)=>s+Number(t.amount||0),0);
+  const expense=es.reduce((s,e)=>s+Number(e.amount||0),0);
+  $("rIncome").textContent=money(income);
+  $("rExpense").textContent=money(expense);
+  $("rProfit").textContent=money(income-expense);
+  $("rCount").textContent=ts.reduce((s,t)=>s+Number(t.quantity||0),0);
+  const days={};
+  ts.forEach(t=>{days[t.date]=(days[t.date]||0)+Number(t.amount||0);});
+  $("reportDetails").innerHTML="<h3>દિવસ પ્રમાણે આવક</h3>"+
+    (Object.keys(days).sort().reverse().map(d=>'<div class="item">'+d+" — "+money(days[d])+"</div>").join("")||"કોઈ રેકોર્ડ નથી.");
+}
+function showTab(id){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  if(id==="reports")renderReport();
+}
+</script>
+</body>
+</html>
